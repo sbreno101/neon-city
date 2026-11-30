@@ -30,6 +30,7 @@ function IconButton({
   active,
   onClick,
   children,
+  desktopOnly,
   ...rest
 }: {
   label: string;
@@ -37,8 +38,10 @@ function IconButton({
   onClick: () => void;
   children: ReactNode;
   'data-help-toggle'?: boolean;
+  /** Hidden on phones, where it is reached from the settings panel instead. */
+  desktopOnly?: boolean;
 }) {
-  return (
+  const button = (
     <button
       {...rest}
       type="button"
@@ -51,6 +54,8 @@ function IconButton({
       {children}
     </button>
   );
+  // .btn sets its own display, so the phone-only hiding goes on a wrapper
+  return desktopOnly ? <span className="flex max-sm:hidden">{button}</span> : button;
 }
 
 const Divider = () => <span className="mx-0.5 hidden h-5 w-px bg-white/10 sm:block" aria-hidden />;
@@ -79,7 +84,7 @@ export function ControlBar({
 
   return (
     <div className="relative flex flex-col items-center">
-      {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} fullscreen={fullscreen} />}
       <nav
         className="glass flex max-w-[calc(100vw-24px)] flex-wrap items-center justify-center gap-1 rounded-2xl p-1.5"
         aria-label="Controles da câmera"
@@ -131,7 +136,7 @@ export function ControlBar({
           ))}
         </div>
         <Divider />
-        <IconButton label={STRINGS.help} active={helpOpen} onClick={toggleHelp} data-help-toggle>
+        <IconButton label={STRINGS.help} active={helpOpen} onClick={toggleHelp} data-help-toggle desktopOnly>
           <HelpIcon />
         </IconButton>
         <IconButton label={STRINGS.settings} active={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
@@ -141,11 +146,12 @@ export function ControlBar({
           <IconButton
             label={fullscreen.active ? STRINGS.exitFullscreen : STRINGS.fullscreen}
             onClick={fullscreen.toggle}
+            desktopOnly
           >
             {fullscreen.active ? <CollapseIcon /> : <ExpandIcon />}
           </IconButton>
         )}
-        <IconButton label={STRINGS.hideUi} onClick={toggleUi}>
+        <IconButton label={STRINGS.hideUi} onClick={toggleUi} desktopOnly>
           <EyeOffIcon />
         </IconButton>
       </nav>

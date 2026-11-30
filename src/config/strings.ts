@@ -28,6 +28,9 @@ export const STRINGS = {
   exitFullscreen: 'Sair da tela cheia',
   settings: 'Ajustes visuais',
   hideUi: 'Ocultar interface (H)',
+  fullscreenShort: 'Tela cheia',
+  exitFullscreenShort: 'Sair',
+  hideUiShort: 'Ocultar',
   graphics: 'Qualidade gráfica',
   bloom: 'Bloom',
   neon: 'Intensidade neon',
@@ -40,6 +43,7 @@ export const STRINGS = {
   help: 'Controles (?)',
   freeCam: 'Câmera livre',
   freeCamHint: 'R recentraliza · o passeio volta sozinho após 1 min parado',
+  freeCamHintTouch: 'A mira recentraliza · o passeio volta sozinho após 1 min parado',
   pad: {
     forward: 'Avançar',
     back: 'Recuar',

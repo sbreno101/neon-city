@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { QUALITY_ORDER } from '../../config/quality';
 import { STRINGS } from '../../config/strings';
 import { useAppStore } from '../../state/useAppStore';
+import { CollapseIcon, ExpandIcon, EyeOffIcon } from './Icons';
 
 function Slider({
   label,
@@ -39,13 +40,19 @@ function Slider({
   );
 }
 
-export function SettingsPanel({ onClose }: { onClose: () => void }) {
+export function SettingsPanel({
+  onClose,
+  fullscreen,
+}: {
+  onClose: () => void;
+  fullscreen: { supported: boolean; active: boolean; toggle: () => void };
+}) {
   const bloom = useAppStore((s) => s.bloom);
   const neon = useAppStore((s) => s.neon);
   const speed = useAppStore((s) => s.speed);
   const showFps = useAppStore((s) => s.showFps);
   const quality = useAppStore((s) => s.quality);
-  const { setBloom, setNeon, setSpeed, setShowFps, setQuality } = useAppStore.getState();
+  const { setBloom, setNeon, setSpeed, setShowFps, setQuality, toggleUi } = useAppStore.getState();
   const ref = useRef<HTMLDivElement>(null);
 
   // close on outside click / Escape
@@ -113,6 +120,19 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           className="neon-check"
         />
       </label>
+      {/* on phones these leave the control bar to keep it on a single row */}
+      <div className="flex gap-2 sm:hidden">
+        {fullscreen.supported && (
+          <button type="button" onClick={fullscreen.toggle} className="btn flex-1 gap-2 bg-white/5 text-[10px] tracking-[0.1em] whitespace-nowrap uppercase">
+            {fullscreen.active ? <CollapseIcon /> : <ExpandIcon />}
+            {fullscreen.active ? STRINGS.exitFullscreenShort : STRINGS.fullscreenShort}
+          </button>
+        )}
+        <button type="button" onClick={toggleUi} className="btn flex-1 gap-2 bg-white/5 text-[10px] tracking-[0.1em] whitespace-nowrap uppercase">
+          <EyeOffIcon />
+          {STRINGS.hideUiShort}
+        </button>
+      </div>
       <p className="text-[11px] leading-4 text-white/40 sm:hidden">{STRINGS.hintTouch}</p>
     </div>
   );

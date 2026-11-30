@@ -117,13 +117,13 @@ export function Hud() {
       </header>
 
       <div
-        className={`hud-hint absolute top-4 left-1/2 w-max max-w-[92vw] -translate-x-1/2 text-center transition-all duration-500 sm:top-6 ${
+        className={`hud-hint absolute top-24 left-1/2 w-max max-w-[92vw] -translate-x-1/2 text-center transition-all duration-500 sm:top-6 ${
           notice ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
         }`}
         aria-live="polite"
       >
         <p className="font-display text-[11px] tracking-[0.28em] text-neon-cyan uppercase">{STRINGS.freeCam}</p>
-        <p className="mt-1 font-body text-xs tracking-[0.06em] text-white/70">{STRINGS.freeCamHint}</p>
+        <p className="mt-1 font-body text-xs tracking-[0.06em] text-white/70">{touch ? STRINGS.freeCamHintTouch : STRINGS.freeCamHint}</p>
       </div>
 
       {showFps && (
@@ -152,7 +152,7 @@ export function Hud() {
         </div>
       )}
 
-      {ready && !cinematic && (
+      {ready && !cinematic && !touch && (
         <div className="pointer-events-auto absolute right-3 bottom-24 sm:right-6 sm:bottom-24">
           <NavPad />
         </div>
