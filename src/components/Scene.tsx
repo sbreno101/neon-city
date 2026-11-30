@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
 import { QUALITY_PROFILES } from '../config/quality';
 import { useAppStore } from '../state/useAppStore';
 import { CameraRig } from './camera/CameraRig';
 import { City, useCityData } from './city/City';
+import { AdaptiveDpr } from './effects/AdaptiveDpr';
 import { DevBench } from './effects/DevBench';
 import { PerformanceProbe } from './effects/PerformanceProbe';
 import { PostEffects } from './effects/PostEffects';
@@ -28,11 +28,11 @@ export function Scene() {
   const profile = QUALITY_PROFILES[quality];
   const city = useCityData(profile);
 
-  // Adaptive resolution inside the profile's DPR range.
+  // Adaptive resolution inside the profile's DPR range. The Canvas prop only
+  // mirrors what AdaptiveDpr already applied inside the render loop.
   const maxDpr = Math.min(window.devicePixelRatio || 1, profile.dpr[1]);
   const minDpr = Math.min(maxDpr, profile.dpr[0]);
   const [dpr, setDpr] = useState(maxDpr);
-  useEffect(() => setDpr(maxDpr), [maxDpr]);
 
   return (
     <Canvas
@@ -42,13 +42,7 @@ export function Scene() {
       camera={{ fov: 50, near: 1, far: 4000, position: [60, 60, 160] }}
       onCreated={() => useAppStore.getState().setStage('compiling')}
     >
-      <PerformanceMonitor
-        flipflops={4}
-        // decline below ~50 FPS on 60 Hz screens (drei defaults to 40)
-        bounds={(refresh) => (refresh > 100 ? [60, 100] : [50, 59])}
-        onDecline={() => setDpr((d) => Math.max(minDpr, +(d - 0.25).toFixed(2)))}
-        onIncline={() => setDpr((d) => Math.min(maxDpr, +(d + 0.25).toFixed(2)))}
-      />
+      <AdaptiveDpr min={minDpr} max={maxDpr} onApplied={setDpr} />
       <Atmosphere
         fogDensity={profile.fogDensity}
         fadeStart={city.farRadius * 0.62}

@@ -1,4 +1,4 @@
-import { COMMON_UNIFORMS_GLSL, FOG_GLSL, HASH_GLSL, LINE_GLSL } from './common';
+import { COMMON_UNIFORMS_GLSL, FOG_GLSL, HASH_GLSL, LINE_GLSL, POWER_GLSL } from './common';
 
 /**
  * Building material.
@@ -61,6 +61,7 @@ varying vec4 vParams;
 ${HASH_GLSL}
 ${LINE_GLSL}
 ${FOG_GLSL}
+${POWER_GLSL}
 
 /* Smooth box mask on a [0,1] cell coordinate, anti-aliased with derivatives. */
 float cellMask(vec2 f, vec2 fw, vec2 lo, vec2 hi) {
@@ -121,9 +122,13 @@ void main() {
 
     float on = step(hash12(cell + faceSeed), lit);
     // a few windows switch on and off over time
+    // (cross-faded over ~0.8 s, like a lamp warming up / dimming)
     float dyn = step(hash12(cell * 1.7 + faceSeed + 5.0), 0.14);
-    float phase = floor(t * 0.12 + hash12(cell + 11.0) * 23.0);
-    float onDyn = step(hash12(cell + phase * 1.31 + faceSeed), lit);
+    float ph = t * 0.12 + hash12(cell + 11.0) * 23.0;
+    float phase = floor(ph);
+    float onA = step(hash12(cell + phase * 1.31 + faceSeed), lit);
+    float onB = step(hash12(cell + (phase + 1.0) * 1.31 + faceSeed), lit);
+    float onDyn = mix(onA, onB, smoothstep(0.9, 1.0, fract(ph)));
     on = mix(on, onDyn, dyn);
 
     float bright = 0.3 + 0.95 * hash12(cell + 2.3);
@@ -157,7 +162,8 @@ void main() {
       float band = lineE(db, 0.07) * step(0.5, y) * step(0.3, dCorner);
       glow += vAccent * band * 1.15 * detail * uNeonGain;
       float sy = mod(t * 6.0 + seed * 13.0, H + 40.0) - 20.0;
-      float scan = exp(-pow((y - sy) / 1.1, 2.0));
+      float sk = (y - sy) / 1.1;
+    float scan = exp(-sk * sk);
       glow += vAccent * scan * 1.4 * mix(0.3, 1.0, detail) * uNeonGain;
       windowGain = 0.8;
     } else if (pixels) {
@@ -177,14 +183,15 @@ void main() {
 
   // magenta sheen on faces turned towards the synthwave sun, sky fresnel
   float facing = max(dot(vWorldNormal, uSunDir), 0.0);
-  color += vec3(0.16, 0.012, 0.14) * pow(facing, 2.0) * 0.07;
+  color += vec3(0.16, 0.012, 0.14) * facing * facing * 0.07;
   vec3 V = normalize(cameraPosition - vWorld);
-  float fres = pow(1.0 - max(dot(vWorldNormal, V), 0.0), 3.0);
+  // clamp: dot() of unit vectors can exceed 1.0 by rounding, and pow() of a negative base is NaN
+  float fres = pow(clamp(1.0 - dot(vWorldNormal, V), 0.0, 1.0), 3.0);
   color += vec3(0.05, 0.012, 0.12) * fres * 0.3;
 
-  vec3 outColor = color + glow;
-  outColor = mix(outColor, uFogColor, fogFactor(vWorld));
-  gl_FragColor = vec4(outColor, 1.0);
+  vec3 outColor = color + glow * powerOn(vWorld);
+  outColor = mix(outColor, fogColorAt(vWorld), fogFactor(vWorld));
+  gl_FragColor = vec4(safeColor(outColor), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }

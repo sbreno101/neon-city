@@ -1,4 +1,4 @@
-import { COMMON_UNIFORMS_GLSL, FOG_GLSL } from './common';
+import { COMMON_UNIFORMS_GLSL, FOG_GLSL, POWER_GLSL } from './common';
 
 /* ========================================================================== */
 /* Vertical light beams (instanced open cylinders, additive)                  */
@@ -14,9 +14,10 @@ varying vec3 vAccent;
 varying vec2 vBeam;
 void main() {
   vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
-  vec3 axisN = normalize(vec3(normal.x, 0.0, normal.z));
+  vec3 axisN = normalize(vec3(normal.x, 0.0, normal.z) + vec3(1e-6, 0.0, 0.0));
   vec3 toCam = cameraPosition - world.xyz;
-  vec3 v = normalize(vec3(toCam.x, 0.0, toCam.z));
+  // + epsilon: right above a beam the horizontal direction is a zero vector
+  vec3 v = normalize(vec3(toCam.x, 0.0, toCam.z) + vec3(1e-4, 0.0, 0.0));
   vFacing = abs(dot(axisN, v));
   vY = position.y;
   vWorld = world.xyz;
@@ -34,17 +35,18 @@ varying vec3 vWorld;
 varying vec3 vAccent;
 varying vec2 vBeam;
 ${FOG_GLSL}
+${POWER_GLSL}
 void main() {
-  float core = pow(vFacing, 3.0);
-  float fade = pow(1.0 - vY, 1.7);
+  float core = pow(clamp(vFacing, 0.0, 1.0), 3.0);
+  float fade = pow(clamp(1.0 - vY, 0.0, 1.0), 1.7);
   float flicker = 0.78 + 0.22 * sin(uTime * 1.7 + vBeam.x) * sin(uTime * 0.53 + vBeam.x * 2.0);
   float base = exp(-vY * 40.0) * 0.8;
   float a = (core * fade + base * core) * flicker * vBeam.y;
   float fog = fogFactor(vWorld);
   // fade beams that pass right next to the camera
   a *= smoothstep(25.0, 90.0, distance(vWorld.xz, cameraPosition.xz));
-  vec3 c = vAccent * a * 2.4 * uNeonGain * (1.0 - 0.65 * fog);
-  gl_FragColor = vec4(c, 1.0);
+  vec3 c = vAccent * a * 2.4 * uNeonGain * (1.0 - 0.65 * fog) * powerOn(vWorld);
+  gl_FragColor = vec4(safeColor(c), 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -90,13 +92,14 @@ varying float vEndFade;
 varying vec3 vAccent;
 varying vec3 vWorld;
 ${FOG_GLSL}
+${POWER_GLSL}
 void main() {
-  float tail = pow(vAlong, 2.2);
+  float tail = pow(clamp(vAlong, 0.0, 1.0), 2.2);
   float head = smoothstep(0.86, 1.0, vAlong) * 2.0;
   float w = 1.0 - smoothstep(0.2, 1.0, abs(vAcross));
   float a = (tail + head) * w * vEndFade;
-  vec3 c = vAccent * a * 2.2 * uNeonGain * (1.0 - fogFactor(vWorld));
-  gl_FragColor = vec4(c, 1.0);
+  vec3 c = vAccent * a * 2.2 * uNeonGain * (1.0 - fogFactor(vWorld)) * powerOn(vWorld);
+  gl_FragColor = vec4(safeColor(c), 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -153,12 +156,13 @@ varying vec3 vAccent;
 varying float vBlink;
 varying vec3 vWorld;
 ${FOG_GLSL}
+${POWER_GLSL}
 void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
   float core = smoothstep(1.0, 0.0, r);
   float a = core * core * vBlink;
-  vec3 c = vAccent * a * 2.6 * uNeonGain * (1.0 - fogFactor(vWorld));
-  gl_FragColor = vec4(c, 1.0);
+  vec3 c = vAccent * a * 2.6 * uNeonGain * (1.0 - fogFactor(vWorld)) * powerOn(vWorld);
+  gl_FragColor = vec4(safeColor(c), 1.0);
   #include <colorspace_fragment>
 }
 `;

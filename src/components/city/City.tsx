@@ -1,11 +1,15 @@
 import { useMemo } from 'react';
 import type { QualityProfile } from '../../config/quality';
 import { generateCity, type CityData } from '../../utils/cityGenerator';
+import { Billboards } from '../buildings/Billboards';
 import { Buildings } from '../buildings/Buildings';
 import { LandmarkFx } from '../buildings/Landmark';
 import { GlowPoints } from '../environment/GlowPoints';
 import { LightBeams } from '../environment/LightBeams';
+import { Searchlights } from '../environment/Searchlights';
 import { Ground } from './Ground';
+import { Maglev } from './Maglev';
+import { SkyTraffic } from './SkyTraffic';
 import { Traffic } from './Traffic';
 
 export function useCityData(profile: QualityProfile): CityData {
@@ -36,6 +40,10 @@ export function City({ city, profile }: { city: CityData; profile: QualityProfil
         coreRadius={city.coreRadius}
       />
       <LandmarkFx city={city} />
+      <Billboards city={city} count={profile.billboards} />
+      <SkyTraffic city={city} count={profile.skyCars} />
+      <Maglev city={city} count={profile.trains} />
+      <Searchlights city={city} count={profile.searchlights} />
     </group>
   );
 }

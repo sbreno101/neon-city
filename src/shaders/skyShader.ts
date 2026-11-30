@@ -30,6 +30,33 @@ varying vec3 vDir;
 ${HASH_GLSL}
 ${LINE_GLSL}
 
+/* A shooting star crossing the upper sky now and then. Each "channel" has
+   its own period so the rhythm never feels regular. */
+float meteor(vec3 d, float t, float period, float salt) {
+  float slot = floor(t / period);
+  float r = hash11(slot * 1.7 + salt);
+  if (r > 0.6) return 0.0; // most slots stay empty
+  float p = fract(t / period) * period / 1.1; // 1.1 s of flight
+  if (p > 1.0) return 0.0;
+  float az0 = hash11(slot + salt * 3.1) * 6.2831853;
+  float el0 = 0.38 + hash11(slot + salt * 5.7) * 0.5;
+  float ang = -0.35 - hash11(slot + salt * 7.3) * 0.6; // heading downwards
+  vec2 dir = vec2(cos(ang), sin(ang)) * (hash11(slot + salt) < 0.5 ? vec2(-1.0, 1.0) : vec2(1.0));
+  // pixel position in a local tangent plane around the start point
+  float az = atan(d.z, d.x);
+  float el = asin(clamp(d.y, -1.0, 1.0));
+  float daz = mod(az - az0 + 3.14159265, 6.2831853) - 3.14159265;
+  vec2 q = vec2(daz * cos(el0), el - el0);
+  float travel = 0.55 * p;
+  float along = dot(q, dir);
+  float across = abs(dot(q, vec2(-dir.y, dir.x)));
+  float trail = 0.22;
+  float s = clamp((along - (travel - trail)) / trail, 0.0, 1.0) * step(along, travel);
+  float w = 1.0 - smoothstep(0.0, 0.0022 + fwidth(across) * 1.5, across);
+  float life = sin(min(p, 1.0) * 3.14159265);
+  return pow(s, 2.0) * w * life;
+}
+
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
@@ -68,6 +95,10 @@ void main() {
   float twinkle = 0.55 + 0.45 * sin(t * (1.0 + sh * 3.0) + sh * 50.0);
   col += vec3(0.85, 0.9, 1.0) * star * twinkle * smoothstep(0.08, 0.35, h) * uStars;
 
+  // shooting stars
+  float m = meteor(d, t, 4.3, 1.0) + meteor(d, t, 6.7, 2.0) + meteor(d, t, 9.1, 3.0);
+  col += mix(vec3(0.7, 0.95, 1.0), uSunTop, 0.35) * m * 3.0 * smoothstep(0.12, 0.3, h);
+
   // synthwave sun
   vec3 right = normalize(cross(uSunDir, vec3(0.0, 1.0, 0.0)));
   vec3 up = cross(right, uSunDir);
@@ -84,7 +115,7 @@ void main() {
   col = mix(col, sunCol * 1.9, disc * mix(1.0, cuts, step(s.y, 0.3)));
   col += uSunBottom * exp(-max(sr - 1.0, 0.0) * 2.4) * 0.22 * facing;
 
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(safeColor(col), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }

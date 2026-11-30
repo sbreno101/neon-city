@@ -69,7 +69,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   return (
     <div
       ref={ref}
-      className="glass absolute bottom-full mb-3 w-64 space-y-4 rounded-2xl p-4"
+      className="glass panel-in absolute bottom-full mb-3 w-64 space-y-4 rounded-2xl p-4"
       role="dialog"
       aria-label={STRINGS.settings}
     >

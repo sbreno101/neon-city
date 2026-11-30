@@ -15,6 +15,10 @@ export const sharedUniforms = {
   uSunDir: { value: new Vector3(0, 0.075, -1).normalize() },
   /** Global multipliers driven by the UI. */
   uNeonGain: { value: 1 },
+  /** Radius of the power-on wave (see POWER_GLSL); 1e5 = everything lit. */
+  uPower: { value: 1e5 },
+  /** Haze added to the fog when looking towards the sun (matches the sky). */
+  uHaze: { value: new Color(SCENE_COLORS.sunBottom) },
 };
 
 export type SharedUniforms = typeof sharedUniforms;

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { QUALITY_ORDER } from '../../config/quality';
 import { STRINGS } from '../../config/strings';
 import { useAppStore, type CameraMode } from '../../state/useAppStore';
@@ -7,11 +7,13 @@ import {
   ExpandIcon,
   EyeOffIcon,
   FilmIcon,
+  HelpIcon,
   OrbitIcon,
   PanoramaIcon,
   PauseIcon,
   PlayIcon,
   SettingsIcon,
+  TargetIcon,
   ZoomIcon,
 } from './Icons';
 import { SettingsPanel } from './SettingsPanel';
@@ -28,14 +30,17 @@ function IconButton({
   active,
   onClick,
   children,
+  ...rest
 }: {
   label: string;
   active?: boolean;
   onClick: () => void;
   children: ReactNode;
+  'data-help-toggle'?: boolean;
 }) {
   return (
     <button
+      {...rest}
       type="button"
       title={label}
       aria-label={label}
@@ -50,14 +55,26 @@ function IconButton({
 
 const Divider = () => <span className="mx-0.5 hidden h-5 w-px bg-white/10 sm:block" aria-hidden />;
 
-export function ControlBar({ fullscreen }: { fullscreen: { supported: boolean; active: boolean; toggle: () => void } }) {
+export function ControlBar({
+  fullscreen,
+  settingsOpen,
+  setSettingsOpen,
+  helpOpen,
+  toggleHelp,
+}: {
+  fullscreen: { supported: boolean; active: boolean; toggle: () => void };
+  settingsOpen: boolean;
+  setSettingsOpen: (open: boolean | ((open: boolean) => boolean)) => void;
+  helpOpen: boolean;
+  toggleHelp: () => void;
+}) {
   const mode = useAppStore((s) => s.mode);
   const quality = useAppStore((s) => s.quality);
   const setMode = useAppStore((s) => s.setMode);
   const toggleCinematic = useAppStore((s) => s.toggleCinematic);
   const setQuality = useAppStore((s) => s.setQuality);
   const toggleUi = useAppStore((s) => s.toggleUi);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const recenter = useAppStore((s) => s.recenter);
   const playing = mode === 'cinematic';
 
   return (
@@ -69,6 +86,9 @@ export function ControlBar({ fullscreen }: { fullscreen: { supported: boolean; a
       >
         <IconButton label={playing ? STRINGS.pause : STRINGS.play} active={playing} onClick={toggleCinematic}>
           {playing ? <PauseIcon /> : <PlayIcon />}
+        </IconButton>
+        <IconButton label={STRINGS.recenter} onClick={recenter}>
+          <TargetIcon />
         </IconButton>
         <Divider />
         <div className="flex items-center gap-0.5" role="group" aria-label="Ângulos de câmera">
@@ -100,7 +120,7 @@ export function ControlBar({ fullscreen }: { fullscreen: { supported: boolean; a
               role="radio"
               aria-checked={quality === q}
               onClick={() => setQuality(q)}
-              className={`rounded-lg px-2.5 py-1.5 font-display text-[10px] tracking-[0.14em] uppercase transition ${
+              className={`rounded-lg px-2.5 py-1.5 font-display text-[10px] tracking-[0.14em] uppercase transition duration-200 active:scale-95 ${
                 quality === q
                   ? 'bg-neon-pink/20 text-white shadow-[inset_0_0_0_1px_rgba(255,43,214,0.6)]'
                   : 'text-white/55 hover:text-white'
@@ -111,6 +131,9 @@ export function ControlBar({ fullscreen }: { fullscreen: { supported: boolean; a
           ))}
         </div>
         <Divider />
+        <IconButton label={STRINGS.help} active={helpOpen} onClick={toggleHelp} data-help-toggle>
+          <HelpIcon />
+        </IconButton>
         <IconButton label={STRINGS.settings} active={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
           <SettingsIcon />
         </IconButton>

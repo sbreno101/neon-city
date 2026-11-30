@@ -1,8 +1,23 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, Color, Group, Mesh } from 'three';
+import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial } from 'three';
 import { PALETTE } from '../../config/palette';
+import { sharedUniforms } from '../../shaders/uniforms';
 import type { CityData } from '../../utils/cityGenerator';
+
+/** 0 → 1 as the power-on wave (see POWER_GLSL) reaches the point (x, z). */
+const powerAt = (x: number, z: number) =>
+  Math.min(1, Math.max(0, (sharedUniforms.uPower.value - Math.hypot(x, z)) / 30));
+
+/** Scales every basic material of `root` by k, remembering its design opacity. */
+function setPower(root: Mesh | Group, k: number) {
+  root.traverse((o) => {
+    const m = (o as Mesh).material;
+    if (!(m instanceof MeshBasicMaterial)) return;
+    const base = (m.userData.baseOpacity ??= m.opacity) as number;
+    m.opacity = base * k;
+  });
+}
 
 /** HDR colour (values > 1 so bloom picks it up). */
 const hdr = (hex: string, k: number) => new Color(hex).multiplyScalar(k);
@@ -17,8 +32,10 @@ function LandmarkRings({ landmark }: { landmark: CityData['landmark'] }) {
   const rings = useRef<(Mesh | null)[]>([]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
+    const k = powerAt(landmark.x, landmark.z);
     rings.current.forEach((ring, i) => {
       if (!ring) return;
+      setPower(ring, k);
       ring.rotation.z = t * (i % 2 ? -0.25 : 0.18);
       ring.rotation.x = Math.PI / 2 + Math.sin(t * 0.4 + i) * 0.06;
       ring.position.y = landmark.ringHeights[i] + Math.sin(t * 0.6 + i * 2) * 1.2;
@@ -53,6 +70,7 @@ function Hologram({ position }: { position: CityData['hologram'] }) {
     g.position.y = position.y + Math.sin(t * 0.8) * 1.4;
     const s = 1 + Math.sin(t * 2.2) * 0.025;
     g.scale.setScalar(s);
+    setPower(g, powerAt(position.x, position.z));
   });
   return (
     <group ref={group} position={[position.x, position.y, position.z]}>

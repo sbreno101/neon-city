@@ -1,4 +1,4 @@
-import { COMMON_UNIFORMS_GLSL, FOG_GLSL, HASH_GLSL, LINE_GLSL } from './common';
+import { COMMON_UNIFORMS_GLSL, FOG_GLSL, HASH_GLSL, LINE_GLSL, POWER_GLSL } from './common';
 
 /**
  * Ground: blocks, curbs, streets, avenues and the synthwave grid beyond the
@@ -32,6 +32,7 @@ varying vec3 vWorld;
 ${HASH_GLSL}
 ${LINE_GLSL}
 ${FOG_GLSL}
+${POWER_GLSL}
 
 float isAvenue(float k) {
   return 1.0 - step(0.5, abs(mod(k, uAvenueEvery) - 1.0));
@@ -97,6 +98,14 @@ void main() {
   float diamond = lineAA(abs(abs(uPitch * 0.5 - a.x) + abs(uPitch * 0.5 - a.y) - 1.2), 0.04);
   glow += uCyan * diamond * 0.45 * crossing;
 
+  // energy pulse: a ring sent out by the landmark every few seconds that
+  // brightens every line it crosses on its way to the horizon
+  float pr = mod(t * 70.0, 980.0);
+  float pk = (r - pr) / 5.0;
+  float ring = exp(-pk * pk) * (1.0 - smoothstep(200.0, 900.0, pr));
+  glow *= 1.0 + ring * 2.5;
+  glow += mix(uCyan, uPink, 0.5 + 0.5 * sin(t * 0.3)) * ring * 0.16;
+
   // the detailed street network fades out with the core of the city
   glow *= mix(0.35, 1.0, coreMask) * uNeonGain;
 
@@ -110,8 +119,8 @@ void main() {
   // warm glow pooled around downtown
   col += uPurple * 0.06 * exp(-r / 90.0);
 
-  vec3 outColor = mix(col + glow, uFogColor, fogFactor(vWorld));
-  gl_FragColor = vec4(outColor, 1.0);
+  vec3 outColor = mix(col + glow * powerOn(vWorld), fogColorAt(vWorld), fogFactor(vWorld));
+  gl_FragColor = vec4(safeColor(outColor), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }

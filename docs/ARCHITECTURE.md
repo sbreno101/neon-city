@@ -18,7 +18,7 @@ Toda a renderização acontece no navegador. Não há backend: o build é um con
 
 ## Dados → GPU
 
-1. `utils/cityGenerator.ts` é **puro e determinístico** (PRNG `mulberry32` com semente fixa). Ele devolve apenas dados: caixas (`BoxInstance`), feixes, beacons, faixas de tráfego, um *height field* e estatísticas. É coberto por testes em `cityGenerator.test.ts`.
+1. `utils/cityGenerator.ts` é **puro e determinístico** (os extras — carros voadores, trens, telões e holofotes — vêm de `utils/cityExtras.ts`, com as mesmas regras e testes próprios) (PRNG `mulberry32` com semente fixa). Ele devolve apenas dados: caixas (`BoxInstance`), feixes, beacons, faixas de tráfego, um *height field* e estatísticas. É coberto por testes em `cityGenerator.test.ts`.
 2. Os componentes React convertem esses dados em poucos objetos three.js, criados uma única vez por perfil de qualidade (`useMemo`) e descartados ao desmontar (`useDisposable` + cleanups).
 3. Nada da cidade é atualizado pela CPU a cada quadro: tempo e névoa são **uniforms compartilhados** (`shaders/uniforms.ts`), e todas as animações (janelas, faixas, scanner, tráfego, drones, partículas, beacons) são calculadas nos shaders.
 
@@ -38,6 +38,7 @@ Toda a renderização acontece no navegador. Não há backend: o build é um con
 | `groundShader.ts` | Quadras, bordas neon por quarteirão, grid fino, faixas, avenidas com pulsos, marcação de cruzamentos e grid synthwave fora do núcleo. |
 | `skyShader.ts` | Gradiente, horizonte magenta, sol listrado animado, grid digital próximo ao horizonte, estrelas, bandas atmosféricas. Renderizado no plano distante (`xyww`). |
 | `fxShaders.ts` | Feixes de luz (cilindros aditivos com fresnel), rastros de tráfego (quads instanciados movidos no vertex shader) e pontos luminosos (beacons, drones e partículas num único `Points`). |
+| `extrasShaders.ts` | Carros voadores (fitas voltadas à câmera), maglev (trilhos + vagões posicionados pelo tempo na GPU), telões holográficos com 6 padrões animados e holofotes. |
 | `common.ts` | Hashes, `lineAA` e `lineE` (linha que conserva energia: quando fica mais fina que um pixel ela escurece em vez de engrossar, evitando que prédios distantes virem blocos sólidos de cor) e névoa exp² + desvanecimento radial. |
 
 A cena é renderizada em HDR (neon > 1.0). O Bloom usa limiar de luminância 0.82, então só o neon brilha; o tone mapping (Khronos Neutral) acontece uma vez no fim da cadeia.

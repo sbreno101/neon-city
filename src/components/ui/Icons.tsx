@@ -91,3 +91,51 @@ export const EyeIcon = (p: IconProps) => (
     <circle cx="12" cy="12" r="3" />
   </svg>
 );
+
+export const TargetIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="7" />
+    <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+    <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+  </svg>
+);
+
+export const HelpIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8" />
+    <circle cx="12" cy="17.2" r="0.6" fill="currentColor" />
+  </svg>
+);
+
+export const ChevronIcon = (p: IconProps & { dir?: 'up' | 'down' | 'left' | 'right' }) => {
+  const { dir = 'up', ...rest } = p;
+  const rot = { up: 0, right: 90, down: 180, left: 270 }[dir];
+  return (
+    <svg {...base} {...rest} style={{ transform: `rotate(${rot}deg)` }}>
+      <path d="M6 14l6-6 6 6" />
+    </svg>
+  );
+};
+
+export const RotateIcon = (p: IconProps & { flip?: boolean }) => {
+  const { flip, ...rest } = p;
+  return (
+    <svg {...base} {...rest} style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+      <path d="M4 3.5v4h4" />
+    </svg>
+  );
+};
+
+export const PlusIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+
+export const MinusIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M5 12h14" />
+  </svg>
+);

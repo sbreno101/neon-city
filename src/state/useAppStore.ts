@@ -17,10 +17,14 @@ interface AppState extends Persisted {
   mode: CameraMode;
   /** Incremented to re-trigger the transition of the current preset. */
   viewNonce: number;
+  /** Incremented to fly back to the home overview. */
+  homeNonce: number;
   uiHidden: boolean;
   stage: LoadingStage;
   setMode: (mode: CameraMode) => void;
   toggleCinematic: () => void;
+  /** Free camera, smoothly back to a good overview of the city. */
+  recenter: () => void;
   setQuality: (quality: QualityLevel) => void;
   setBloom: (bloom: number) => void;
   setNeon: (neon: number) => void;
@@ -65,9 +69,11 @@ export const useAppStore = create<AppState>((set, get) => {
     showFps: saved.showFps === true,
     mode: 'cinematic',
     viewNonce: 0,
+    homeNonce: 0,
     uiHidden: false,
     stage: 'boot',
     setMode: (mode) => set((s) => ({ mode, viewNonce: s.viewNonce + 1 })),
+    recenter: () => set((s) => ({ mode: 'orbit', homeNonce: s.homeNonce + 1 })),
     toggleCinematic: () =>
       set((s) => ({ mode: s.mode === 'cinematic' ? 'orbit' : 'cinematic', viewNonce: s.viewNonce + 1 })),
     setQuality: (quality) => {

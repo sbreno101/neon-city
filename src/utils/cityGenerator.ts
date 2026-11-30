@@ -489,7 +489,10 @@ export function generateTraffic(lanes: Lane[], count: number, seed: number): Veh
 
 const HEIGHT_CELL = 4;
 
-function buildHeightField(boxes: BoxInstance[], extent: number): HeightField {
+function buildHeightField(boxes: BoxInstance[], minExtent: number): HeightField {
+  // keep cell borders on multiples of HEIGHT_CELL so the grid lines up with
+  // the street layout whatever the city size
+  const extent = Math.ceil(minExtent / HEIGHT_CELL) * HEIGHT_CELL;
   const cols = Math.ceil((extent * 2) / HEIGHT_CELL);
   const data = new Float32Array(cols * cols);
   const origin = -extent;

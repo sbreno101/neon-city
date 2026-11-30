@@ -17,6 +17,8 @@ Uma metrópole futurista **procedural em 3D**, inspirada em synthwave, retrofutu
 - **Fachadas 100% em shader** (sem texturas): janelas acendendo e apagando, faixas neon verticais com ondas, bandas horizontais com scanner, monólitos escuros com costura de luz, contornos e telhados luminosos.
 - **Solo digital**: quadras com bordas neon, ruas com faixas, avenidas com pulsos de dados, cruzamentos marcados e grid synthwave fora da cidade.
 - **Animações ambientais**: rastros de luz nas ruas (movidos na GPU), drones, partículas, beacons piscando, feixes de luz pulsando, anéis em volta da torre central, holograma flutuante, névoa "respirando", estrelas cintilando e sol com faixas animadas.
+- **Cidade viva**: carros voadores em corredores aéreos de várias altitudes, trens maglev sobre as avenidas, telões holográficos nas fachadas (equalizador, letreiros de glifos, anéis, osciloscópio, setas e mini-sol synthwave), holofotes varrendo o céu, estrelas cadentes e pulsos de energia saindo da torre central pelo chão — tudo sem cruzar prédios (coberto por testes).
+- **Ligação do neon**: ao abrir, a cidade acende numa onda que parte do centro até o horizonte; a névoa fica rosada na direção do sol.
 - **Bloom HDR** com limiar de luminância — o neon brilha sem borrar as fachadas escuras — além de vinheta, aberração cromática e grão sutis, com tone mapping no final.
 - **Câmera aérea** com 4 modos: Cinemático (passeio automático), Órbita, Panorama e Aproximação, com transições suaves, limites de zoom e proteção para nunca entrar nos prédios.
 - **Interface mínima**: passeio play/pausa, ângulos, qualidade gráfica (Baixa/Média/Alta), ajustes (intensidade neon, bloom, velocidade, FPS), tela cheia, ocultar interface e tela de carregamento.
@@ -70,15 +72,18 @@ O `vercel.json` só adiciona cache de longa duração para os arquivos com hash 
 
 | Ação | Mouse / teclado | Toque |
 | --- | --- | --- |
-| Orbitar | arrastar com botão esquerdo | arrastar com um dedo |
-| Aproximar / afastar | roda do mouse | pinça |
-| Mover (pan) | arrastar com botão direito | dois dedos |
+| Orbitar | arrastar com botão esquerdo · `Q` `E` | arrastar com um dedo |
+| Aproximar / afastar | roda do mouse · `+` `-` | pinça |
+| Mover (pan) | arrastar com botão direito · `WASD` / setas (`Shift` = rápido) | dois dedos |
+| Voar até um ponto | duplo clique | toque duplo |
+| Voltar à vista geral | `R` | botão de mira |
+| Ajuda com os controles | `?` | botão `?` |
 | Passeio cinemático liga/desliga | `C` ou `Espaço` | botão ▶/❚❚ |
 | Ângulos: Cinemático, Órbita, Panorama, Aproximação | `1` `2` `3` `4` | barra inferior |
 | Tela cheia | `F` | botão (quando o navegador permite) |
 | Ocultar / mostrar interface | `H` | botão do olho |
 
-Qualquer interação do usuário pausa o passeio cinemático e passa para o modo Órbita.
+Qualquer interação do usuário pausa o passeio cinemático e passa para a câmera livre, que mostra um direcional na tela (segure para voar, girar e dar zoom). Depois de 1 minuto sem nenhuma interação, o passeio volta sozinho.
 
 ## Estrutura de pastas
 

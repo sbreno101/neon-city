@@ -46,9 +46,14 @@ export function fitToAspect(pose: CameraPose, aspect: number): CameraPose {
   };
 }
 
-export function presetPoses(coreRadius: number): Record<'panorama' | 'closeup', CameraPose> {
+export function presetPoses(coreRadius: number): Record<'panorama' | 'closeup' | 'home', CameraPose> {
   const R = coreRadius;
   return {
+    // "recenter": a comfortable 3/4 overview with downtown in the middle and the sun behind
+    home: {
+      position: [R * 0.55, R * 0.42 + 46, R * 1.02],
+      target: [0, 30, -R * 0.08],
+    },
     // high, wide establishing shot showing the full extent and the skyline
     panorama: {
       position: [-R * 0.62, R * 0.78 + 50, R * 1.32],

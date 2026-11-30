@@ -48,6 +48,7 @@ Nenhuma textura ou modelo é baixado: a cidade é gerada em ~10 ms na CPU.
 | --- | --- | --- |
 | Tela preta em Média/Alta | MSAA (`multisampling`) no pipeline HDR do postprocessing com ANGLE/D3D11 | MSAA desligado; linhas suavizadas no shader |
 | Travamento de ~1 s ao trocar qualidade | Efeitos diferentes por perfil e opções de construção do Bloom recompilavam o shader combinado | Cadeia de efeitos idêntica em todos os perfis; só uniforms mudam |
+| Piscada preta ocasional | A resolução adaptativa mudava o DPR pelo React, fora do loop de renderização; redimensionar o canvas o limpa e o navegador às vezes exibia esse quadro vazio | `AdaptiveDpr` aplica a mudança no início de um quadro, antes do composer renderizar |
 | Resolução adaptativa parava em 40 FPS | Limite padrão do `PerformanceMonitor` em telas de 60 Hz é 40 FPS | Limites `[50, 59]` (60 Hz) e `[60, 100]` (>100 Hz) |
 
 ## Ainda não medido

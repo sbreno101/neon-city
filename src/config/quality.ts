@@ -20,50 +20,70 @@ export interface QualityProfile {
   filmGrain: boolean;
   /** Exponential fog density (smaller = see further). */
   fogDensity: number;
+  /** Flying cars on the sky corridors above the streets. */
+  skyCars: number;
+  /** Maglev trains running over the avenues. */
+  trains: number;
+  /** Animated holographic screens on tower facades. */
+  billboards: number;
+  /** Sweeping searchlights on rooftops. */
+  searchlights: number;
 }
 
 export const QUALITY_PROFILES: Record<QualityLevel, QualityProfile> = {
   low: {
     id: 'low',
-    coreRadiusBlocks: 7,
-    farRadiusBlocks: 13,
+    coreRadiusBlocks: 8,
+    farRadiusBlocks: 16,
     farDensity: 0.45,
     dpr: [0.75, 1],
-    traffic: 320,
-    drones: 16,
-    particles: 250,
-    farBeams: 6,
+    traffic: 420,
+    drones: 20,
+    particles: 300,
+    farBeams: 7,
     chromaticAberration: false,
     filmGrain: false,
-    fogDensity: 0.0042,
+    fogDensity: 0.0036,
+    skyCars: 90,
+    trains: 2,
+    billboards: 22,
+    searchlights: 4,
   },
   medium: {
     id: 'medium',
-    coreRadiusBlocks: 9,
-    farRadiusBlocks: 18,
+    coreRadiusBlocks: 11,
+    farRadiusBlocks: 22,
     farDensity: 0.6,
     dpr: [1, 1.5],
-    traffic: 800,
-    drones: 36,
-    particles: 600,
-    farBeams: 10,
+    traffic: 1150,
+    drones: 48,
+    particles: 800,
+    farBeams: 12,
     chromaticAberration: true,
     filmGrain: true,
-    fogDensity: 0.0032,
+    fogDensity: 0.0027,
+    skyCars: 200,
+    trains: 3,
+    billboards: 44,
+    searchlights: 6,
   },
   high: {
     id: 'high',
-    coreRadiusBlocks: 11,
-    farRadiusBlocks: 23,
+    coreRadiusBlocks: 13,
+    farRadiusBlocks: 28,
     farDensity: 0.7,
     dpr: [1, 2],
-    traffic: 1500,
-    drones: 60,
-    particles: 1200,
-    farBeams: 14,
+    traffic: 2000,
+    drones: 80,
+    particles: 1500,
+    farBeams: 18,
     chromaticAberration: true,
     filmGrain: true,
-    fogDensity: 0.0026,
+    fogDensity: 0.0022,
+    skyCars: 340,
+    trains: 4,
+    billboards: 70,
+    searchlights: 8,
   },
 };
 
