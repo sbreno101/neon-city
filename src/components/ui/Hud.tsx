@@ -127,7 +127,8 @@ export function Hud() {
       </div>
 
       {showFps && (
-        <div className="absolute top-24 right-4 sm:top-6 sm:right-6">
+        // below the free-camera notice on narrow screens, top corner once there is room for both
+        <div className="absolute top-44 right-3 sm:top-28 sm:right-6 lg:top-6">
           <FpsMeter />
         </div>
       )}
