@@ -126,7 +126,7 @@ Detalhes técnicos: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Medições: 
 
 ## Licença
 
-[MIT](LICENSE) — escolhida por ser a mais comum para portfólios open source. **Proprietário: confirme a licença e o nome do titular no arquivo `LICENSE` antes de publicar.**
+[MIT](LICENSE) © 2026 Breno.
 
 ## Créditos
 

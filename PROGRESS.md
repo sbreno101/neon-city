@@ -44,7 +44,7 @@
 
 ## Pendente (depende do proprietário)
 
-- [ ] **Aprovar a licença** e trocar "NEON CITY authors" pelo nome do titular em `LICENSE`
+- [x] **Aprovar a licença** e trocar "NEON CITY authors" pelo nome do titular em `LICENSE`
 - [ ] Criar o repositório no GitHub e fazer o primeiro commit/push (não feito: requer autorização)
 - [ ] Importar na Vercel e colocar o link da demonstração no README (não feito: requer conta do proprietário)
 
