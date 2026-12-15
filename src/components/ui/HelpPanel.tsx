@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { STRINGS } from '../../config/strings';
+import { usePanelFocus } from '../../hooks/usePanelFocus';
 import { isTouchDevice } from '../../utils/device';
 
 /** Controls cheat sheet (mouse/keyboard or touch, depending on the device). */
 export function HelpPanel({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
+  usePanelFocus(ref);
   const touch = isTouchDevice();
 
   useEffect(() => {
@@ -24,7 +26,8 @@ export function HelpPanel({ onClose }: { onClose: () => void }) {
   return (
     <div
       ref={ref}
-      className="glass panel-in pointer-events-auto w-[min(92vw,26rem)] rounded-2xl p-5"
+      tabIndex={-1}
+      className="glass panel-in pointer-events-auto w-[min(92vw,26rem)] rounded-2xl p-5 outline-none"
       role="dialog"
       aria-label={STRINGS.helpTitle}
     >

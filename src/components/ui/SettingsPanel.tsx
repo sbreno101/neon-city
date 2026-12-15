@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { QUALITY_ORDER } from '../../config/quality';
 import { STRINGS } from '../../config/strings';
+import { usePanelFocus } from '../../hooks/usePanelFocus';
 import { useAppStore } from '../../state/useAppStore';
 import { CollapseIcon, ExpandIcon, EyeOffIcon } from './Icons';
 
@@ -54,6 +55,7 @@ export function SettingsPanel({
   const quality = useAppStore((s) => s.quality);
   const { setBloom, setNeon, setSpeed, setShowFps, setQuality, toggleUi } = useAppStore.getState();
   const ref = useRef<HTMLDivElement>(null);
+  usePanelFocus(ref);
 
   // close on outside click / Escape
   useEffect(() => {
@@ -76,7 +78,8 @@ export function SettingsPanel({
   return (
     <div
       ref={ref}
-      className="glass panel-in absolute bottom-full mb-3 w-64 space-y-4 rounded-2xl p-4"
+      tabIndex={-1}
+      className="glass panel-in absolute bottom-full mb-3 w-64 space-y-4 rounded-2xl p-4 outline-none"
       role="dialog"
       aria-label={STRINGS.settings}
     >
