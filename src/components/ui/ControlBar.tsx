@@ -102,6 +102,7 @@ export function ControlBar({
               key={m.id}
               type="button"
               title={STRINGS.modes[m.id]}
+              aria-label={STRINGS.modes[m.id]}
               aria-pressed={mode === m.id}
               onClick={() => setMode(m.id)}
               className={`btn gap-1.5 ${mode === m.id ? 'btn-active' : ''}`}
