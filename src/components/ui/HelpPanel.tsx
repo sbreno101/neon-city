@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { STRINGS } from '../../config/strings';
 import { usePanelFocus } from '../../hooks/usePanelFocus';
-import { isTouchDevice } from '../../utils/device';
+import { isTouchDevice, prefersReducedMotion } from '../../utils/device';
 
 /** Controls cheat sheet (mouse/keyboard or touch, depending on the device). */
 export function HelpPanel({ onClose }: { onClose: () => void }) {
@@ -40,7 +40,9 @@ export function HelpPanel({ onClose }: { onClose: () => void }) {
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-xs leading-5 text-white/45">{STRINGS.freeCamHint}</p>
+      <p className="mt-4 text-xs leading-5 text-white/45">
+        {prefersReducedMotion() ? STRINGS.freeCamHintReducedMotion : STRINGS.freeCamHint}
+      </p>
     </div>
   );
 }

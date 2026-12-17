@@ -6,6 +6,7 @@ import { navInput } from '../../state/navInput';
 import { useAppStore } from '../../state/useAppStore';
 import { sampleHeight, type CityData } from '../../utils/cityGenerator';
 import { damp } from '../../utils/damp';
+import { prefersReducedMotion } from '../../utils/device';
 import { cinematicPose, fitToAspect, presetPoses, type CameraPose } from './cameraPaths';
 
 const USER_SMOOTH = 0.45;
@@ -29,7 +30,8 @@ const apply = (c: CameraControlsImpl, pose: CameraPose, animate: boolean) =>
  * Free navigation: mouse / touch (camera-controls), WASD / arrows / Q E / + -
  * and the on-screen pad (navInput), double-click to fly to a spot, R to come
  * back to the overview. Any of these takes over from the cinematic flight,
- * which resumes by itself after a minute without input.
+ * which resumes by itself after a minute without input (never with the
+ * system's "reduce motion" setting on: there it only starts on request).
  */
 export function CameraRig({ city }: { city: CityData }) {
   const ref = useRef<CameraControlsImpl>(null);
@@ -188,7 +190,8 @@ export function CameraRig({ city }: { city: CityData }) {
       pose.position[1] = Math.max(y, sampleHeight(city.heightField, x, z, 16) + 16);
       apply(c, pose, true);
     } else if (lastInput.current > 0 && performance.now() - lastInput.current > AUTO_RESUME_S * 1000) {
-      s.setMode('cinematic');
+      if (prefersReducedMotion()) touch(); // stay put, check again in a minute
+      else s.setMode('cinematic');
     }
 
     // safety: keep a clearance above rooftops

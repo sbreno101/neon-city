@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { QualityLevel } from '../config/quality';
-import { detectDefaultQuality } from '../utils/device';
+import { detectDefaultQuality, prefersReducedMotion } from '../utils/device';
 
 export type CameraMode = 'cinematic' | 'orbit' | 'panorama' | 'closeup';
 export type LoadingStage = 'boot' | 'generating' | 'compiling' | 'ready';
@@ -67,7 +67,8 @@ export const useAppStore = create<AppState>((set, get) => {
     neon: typeof saved.neon === 'number' ? saved.neon : 1,
     speed: typeof saved.speed === 'number' ? saved.speed : 1,
     showFps: saved.showFps === true,
-    mode: 'cinematic',
+    // the flight never starts by itself for people who asked the system for less motion
+    mode: prefersReducedMotion() ? 'orbit' : 'cinematic',
     viewNonce: 0,
     homeNonce: 0,
     uiHidden: false,

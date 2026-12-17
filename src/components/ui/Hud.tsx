@@ -4,7 +4,7 @@ import { useFullscreen } from '../../hooks/useFullscreen';
 import { useIdle } from '../../hooks/useIdle';
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
 import { useAppStore } from '../../state/useAppStore';
-import { isTouchDevice } from '../../utils/device';
+import { isTouchDevice, prefersReducedMotion } from '../../utils/device';
 import { ControlBar } from './ControlBar';
 import { FpsMeter } from './FpsMeter';
 import { HelpPanel } from './HelpPanel';
@@ -123,7 +123,13 @@ export function Hud() {
         aria-live="polite"
       >
         <p className="font-display text-[11px] tracking-[0.28em] text-neon-cyan uppercase">{STRINGS.freeCam}</p>
-        <p className="mt-1 font-body text-xs tracking-[0.06em] text-white/70">{touch ? STRINGS.freeCamHintTouch : STRINGS.freeCamHint}</p>
+        <p className="mt-1 font-body text-xs tracking-[0.06em] text-white/70">
+          {prefersReducedMotion()
+            ? STRINGS.freeCamHintReducedMotion
+            : touch
+              ? STRINGS.freeCamHintTouch
+              : STRINGS.freeCamHint}
+        </p>
       </div>
 
       {showFps && (

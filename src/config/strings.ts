@@ -44,6 +44,7 @@ export const STRINGS = {
   freeCam: 'Câmera livre',
   freeCamHint: 'R recentraliza · o passeio volta sozinho após 1 min parado',
   freeCamHintTouch: 'A mira recentraliza · o passeio volta sozinho após 1 min parado',
+  freeCamHintReducedMotion: 'A mira recentraliza · o botão ▶ inicia o passeio',
   pad: {
     forward: 'Avançar',
     back: 'Recuar',

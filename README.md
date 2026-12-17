@@ -83,7 +83,7 @@ O `vercel.json` só adiciona cache de longa duração para os arquivos com hash 
 | Tela cheia | `F` | botão (quando o navegador permite) |
 | Ocultar / mostrar interface | `H` | botão do olho |
 
-Qualquer interação do usuário pausa o passeio cinemático e passa para a câmera livre, que mostra um direcional na tela (segure para voar, girar e dar zoom). Depois de 1 minuto sem nenhuma interação, o passeio volta sozinho.
+Qualquer interação do usuário pausa o passeio cinemático e passa para a câmera livre, que mostra um direcional na tela (segure para voar, girar e dar zoom). Depois de 1 minuto sem nenhuma interação, o passeio volta sozinho. Se o sistema estiver com "reduzir movimento" ligado, o passeio começa pausado e só inicia quando você pedir.
 
 ## Estrutura de pastas
 
