@@ -38,6 +38,7 @@ function IconButton({
   onClick: () => void;
   children: ReactNode;
   'data-help-toggle'?: boolean;
+  'data-settings-toggle'?: boolean;
   /** Hidden on phones, where it is reached from the settings panel instead. */
   desktopOnly?: boolean;
 }) {
@@ -140,7 +141,12 @@ export function ControlBar({
         <IconButton label={STRINGS.help} active={helpOpen} onClick={toggleHelp} data-help-toggle desktopOnly>
           <HelpIcon />
         </IconButton>
-        <IconButton label={STRINGS.settings} active={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
+        <IconButton
+          label={STRINGS.settings}
+          active={settingsOpen}
+          onClick={() => setSettingsOpen((o) => !o)}
+          data-settings-toggle
+        >
           <SettingsIcon />
         </IconButton>
         {fullscreen.supported && (

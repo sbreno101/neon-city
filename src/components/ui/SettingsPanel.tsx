@@ -60,9 +60,9 @@ export function SettingsPanel({
   // close on outside click / Escape
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
-      const el = ref.current;
-      if (el && !el.contains(e.target as Node) && !(e.target as HTMLElement).closest('[aria-label="' + STRINGS.settings + '"]'))
-        onClose();
+      const target = e.target as HTMLElement;
+      // a press on the toggle button is left to the button itself (it closes the panel)
+      if (ref.current && !ref.current.contains(target) && !target.closest('[data-settings-toggle]')) onClose();
     };
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('pointerdown', onDown);
