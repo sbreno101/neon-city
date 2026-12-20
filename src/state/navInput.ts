@@ -5,7 +5,12 @@
  */
 export type NavAxis = 'strafe' | 'forward' | 'rotate' | 'tilt' | 'zoom';
 
-const keys = new Set<string>();
+/**
+ * Held keys: physical key (`event.code`) -> what it typed when pressed. The
+ * typed character can change before the release ("+" becomes "=" if Shift is
+ * let go first), so releases are matched by the physical key.
+ */
+const held = new Map<string, string>();
 const buttons: Record<NavAxis, number> = { strafe: 0, forward: 0, rotate: 0, tilt: 0, zoom: 0 };
 
 /** Keyboard layout: WASD / arrows fly, Q E turn, + - zoom, Shift = faster. */
@@ -27,17 +32,17 @@ const KEY_AXES: Record<string, [NavAxis, number]> = {
 
 export const navInput = {
   /** Returns true when the key is a navigation key (and records it). */
-  keyDown(key: string): boolean {
+  keyDown(key: string, code: string): boolean {
     const k = key.toLowerCase();
     if (!(k in KEY_AXES) && k !== 'shift') return false;
-    keys.add(k);
+    held.set(code, k);
     return k !== 'shift';
   },
-  keyUp(key: string) {
-    keys.delete(key.toLowerCase());
+  keyUp(code: string) {
+    held.delete(code);
   },
   clear() {
-    keys.clear();
+    held.clear();
     for (const a of Object.keys(buttons) as NavAxis[]) buttons[a] = 0;
   },
   setButton(axis: NavAxis, value: number) {
@@ -46,11 +51,13 @@ export const navInput = {
   /** Current axes in [-1, 1] plus the "fast" modifier. */
   read() {
     const axes: Record<NavAxis, number> = { ...buttons };
-    for (const k of keys) {
+    let fast = false;
+    for (const k of held.values()) {
+      if (k === 'shift') fast = true;
       const entry = KEY_AXES[k];
       if (entry) axes[entry[0]] = Math.max(-1, Math.min(1, axes[entry[0]] + entry[1]));
     }
     const active = Object.values(axes).some((v) => v !== 0);
-    return { axes, fast: keys.has('shift'), active };
+    return { axes, fast, active };
   },
 };

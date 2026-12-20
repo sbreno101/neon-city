@@ -19,7 +19,7 @@ export function useKeyboardShortcuts(toggleFullscreen: () => void, toggleHelp: (
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-      if (navInput.keyDown(e.key)) {
+      if (navInput.keyDown(e.key, e.code)) {
         e.preventDefault(); // arrows must not scroll anything
         return;
       }
@@ -41,7 +41,7 @@ export function useKeyboardShortcuts(toggleFullscreen: () => void, toggleHelp: (
         s.toggleUi();
       }
     };
-    const onUp = (e: KeyboardEvent) => navInput.keyUp(e.key);
+    const onUp = (e: KeyboardEvent) => navInput.keyUp(e.code);
     const onBlur = () => navInput.clear(); // never keep flying after alt-tab
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onUp);
