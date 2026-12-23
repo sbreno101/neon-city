@@ -57,6 +57,7 @@ Abra o endereço exibido no terminal (normalmente `http://localhost:5173`).
 | `npm run preview` | Serve o build de produção localmente |
 | `npm test` | Testes unitários do gerador da cidade (Vitest) |
 | `npm run typecheck` | Apenas a checagem do TypeScript |
+| `npm run lint` | Procura erros comuns no código (ESLint) |
 
 ## Deploy (Vercel Hobby, gratuito)
 
